@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EV Efficiency UK</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: rgba(255, 255, 255, 0.86);
+      --card-solid: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --blue: #147efb;
+      --blue-dark: #0b64d8;
+      --blue-soft: #e8f2ff;
+      --shadow: 0 24px 70px rgba(15, 23, 42, 0.10);
+      --radius: 28px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(20, 126, 251, 0.14), transparent 35%),
+        linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
+      display: flex;
+      justify-content: center;
+      padding: 28px;
+    }
+
+    .app {
+      width: min(1120px, 100%);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    header {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: end;
+      padding: 10px 4px 4px;
+    }
+
+    .title h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 4.4rem);
+      letter-spacing: -0.06em;
+      line-height: 0.95;
+    }
+
+    .title p {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.5vw, 1.15rem);
+    }
+
+    .pill {
+      white-space: nowrap;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.65);
+      color: var(--muted);
+      font-size: 0.9rem;
+      backdrop-filter: blur(14px);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.78);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(22px);
+      padding: 24px;
+    }
+
+    .controls {
+      display: grid;
+      gap: 20px;
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #eef2f7;
+      border-radius: 999px;
+      padding: 5px;
+      gap: 5px;
+    }
+
+    .toggle button {
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      padding: 12px 14px;
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 750;
+      font-size: 0.95rem;
+      transition: 0.2s ease;
+    }
+
+    .toggle button.active {
+      background: var(--card-solid);
+      color: var(--blue);
+      box-shadow: 0 8px 22px rgba(15,23,42,0.10);
+    }
+
+    label {
+      display: block;
+      font-weight: 750;
+      margin-bottom: 8px;
+    }
+
+    .field-hint {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 18px;
+      padding: 16px 18px;
+      font-size: 1.2rem;
+      outline: none;
+      transition: 0.2s ease;
+      color: var(--text);
+    }
+
+    input:focus {
+      border-color: rgba(20, 126, 251, 0.55);
+      box-shadow: 0 0 0 5px rgba(20, 126, 251, 0.12);
+    }
+
+    .unit {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-weight: 750;
+      pointer-events: none;
+    }
+
+    .with-unit input {
+      padding-right: 92px;
+    }
+
+    input[type="range"] {
+      padding: 0;
+      accent-color: var(--blue);
+      border: none;
+      box-shadow: none;
+      background: transparent;
+      margin-top: 12px;
+    }
+
+    .results {
+      display: grid;
+      gap: 14px;
+    }
+
+    .hero-result {
+      background: linear-gradient(135deg, var(--blue), #62b0ff);
+      color: #fff;
+      border-radius: 26px;
+      padding: 26px;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 22px 60px rgba(20,126,251,0.25);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .hero-result .label {
+      opacity: 0.86;
+      font-weight: 750;
+    }
+
+    .hero-result .value {
+      font-size: clamp(3rem, 7vw, 5.2rem);
+      font-weight: 850;
+      letter-spacing: -0.07em;
+      line-height: 0.9;
+      margin-top: 16px;
+    }
+
+    .hero-result .sub {
+      opacity: 0.86;
+      margin-top: 10px;
+    }
+
+    .hero-rating {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      margin-top: 14px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .hero-rating.bump {
+      transform: scale(1.04);
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .stat {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px;
+      min-height: 116px;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: clamp(1.45rem, 3vw, 2.2rem);
+      letter-spacing: -0.04em;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+      background: rgba(255,255,255,0.62);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 14px 16px;
+    }
+
+    .footer {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 10px;
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 16px;
+      }
+
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .pill {
+        white-space: normal;
+      }
+
+      .card {
+        padding: 18px;
+        border-radius: 24px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (min-width: 1200px) and (min-height: 700px) {
+      body {
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="title">
+        <h1>EV Efficiency UK</h1>
+        <p>Convert Tesla Wh/mi or other EV mi/kWh into cost, range efficiency and diesel-equivalent MPG.</p>
+      </div>
+      <div class="pill">Home: 3.5p/kWh · Tesla peak: 55p/kWh · Other EV public: 65p/kWh</div>
+    </header>
+
+    <section class="card controls">
+      <div>
+        <p class="section-title">Input mode</p>
+        <div class="toggle" aria-label="Vehicle input mode">
+          <button id="teslaMode" class="active" type="button">Tesla Wh/mi</button>
+          <button id="otherMode" type="button">Other EV mi/kWh</button>
+        </div>
+      </div>
+
+      <div>
+        <label id="efficiencyLabel" for="efficiencyInput">Tesla efficiency</label>
+        <div class="input-wrap with-unit">
+          <input id="efficiencyInput" type="number" value="280" min="1" step="1" inputmode="decimal" />
+          <span id="efficiencyUnit" class="unit">Wh/mi</span>
+        </div>
+        <input id="efficiencySlider" type="range" min="100" max="500" value="280" step="1" />
+        <div id="efficiencyHint" class="field-hint">Use the Wh/mi figure shown in the Tesla energy screen. Lower is better.</div>
+      </div>
+
+      <div>
+        <p class="section-title">Charging</p>
+        <div class="toggle" aria-label="Charging mode">
+          <button id="homeCharge" class="active" type="button">Home</button>
+          <button id="publicCharge" type="button">Tesla peak</button>
+        </div>
+      </div>
+
+      <div>
+        <label for="electricPrice">Electricity price</label>
+        <div class="input-wrap with-unit">
+          <input id="electricPrice" type="number" value="3.5" min="0" step="0.1" inputmode="decimal" />
+          <span class="unit">p/kWh</span>
+        </div>
+        <div class="field-hint">Editable, because public charging prices vary by site, time and vehicle/account type.</div>
+      </div>
+
+      <div>
+        <label for="dieselPrice">Diesel price</label>
+        <div class="input-wrap with-unit">
+          <input id="dieselPrice" type="number" value="167.1" min="0" step="0.1" inputmode="decimal" />
+          <span class="unit">p/litre</span>
+        </div>
+        <div class="field-hint">Used only for the theoretical MPG comparison.</div>
+      </div>
+
+      <div>
+        <label for="distanceInput">Optional distance</label>
+        <div class="input-wrap with-unit">
+          <input id="distanceInput" type="number" value="100" min="0" step="1" inputmode="decimal" />
+          <span class="unit">miles</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card results">
+      <div id="heroResult" class="hero-result">
+        <div>
+          <div class="label">Efficiency</div>
+          <div id="milesPerKwh" class="value">3.57</div>
+          <div class="sub">miles per kWh</div>
+          <div id="heroRating" class="hero-rating">🔵 Very Good</div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="stat">
+          <span>Wh per mile</span>
+          <strong id="whPerMile">280</strong>
+        </div>
+        <div class="stat">
+          <span>Cost per mile</span>
+          <strong id="costPerMile">0.98p</strong>
+        </div>
+        <div class="stat">
+          <span id="distanceLabel">100 mile cost</span>
+          <strong id="distanceCost">£0.98</strong>
+        </div>
+        <div class="stat">
+          <span>Diesel equivalent</span>
+          <strong id="dieselMpg">775 MPG</strong>
+        </div>
+      </div>
+
+      <div class="note">
+        Diesel equivalent MPG is the MPG a diesel car would need to achieve to match the same fuel cost per mile as the EV.
+      </div>
+    </section>
+
+    <div class="footer">
+      Built as a single-file calculator for GitHub Pages.
+    </div>
+  </main>
+
+  <script>
+    const UK_GALLON_LITRES = 4.54609;
+    const HOME_PRICE = 3.5;
+    const TESLA_PUBLIC_PRICE = 55;
+    const OTHER_EV_PUBLIC_PRICE = 65;
+
+    const state = {
+      inputMode: "tesla",
+      chargingMode: "home"
+    };
+
+    const els = {
+      teslaMode: document.getElementById("teslaMode"),
+      otherMode: document.getElementById("otherMode"),
+      homeCharge: document.getElementById("homeCharge"),
+      publicCharge: document.getElementById("publicCharge"),
+      efficiencyInput: document.getElementById("efficiencyInput"),
+      efficiencySlider: document.getElementById("efficiencySlider"),
+      efficiencyLabel: document.getElementById("efficiencyLabel"),
+      efficiencyUnit: document.getElementById("efficiencyUnit"),
+      efficiencyHint: document.getElementById("efficiencyHint"),
+      electricPrice: document.getElementById("electricPrice"),
+      dieselPrice: document.getElementById("dieselPrice"),
+      distanceInput: document.getElementById("distanceInput"),
+      heroResult: document.getElementById("heroResult"),
+      heroRating: document.getElementById("heroRating"),
+      milesPerKwh: document.getElementById("milesPerKwh"),
+      whPerMile: document.getElementById("whPerMile"),
+      costPerMile: document.getElementById("costPerMile"),
+      distanceLabel: document.getElementById("distanceLabel"),
+      distanceCost: document.getElementById("distanceCost"),
+      dieselMpg: document.getElementById("dieselMpg")
+    };
+
+    function moneyGBP(value) {
+      if (!Number.isFinite(value)) return "£0.00";
+      return new Intl.NumberFormat("en-GB", {
+        style: "currency",
+        currency: "GBP",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(value);
+    }
+
+    function rounded(value, dp = 2) {
+      if (!Number.isFinite(value)) return "0";
+      return value.toFixed(dp);
+    }
+
+    function getEfficiency() {
+      const input = parseFloat(els.efficiencyInput.value) || 0;
+
+      if (state.inputMode === "tesla") {
+        const whPerMile = input;
+        const milesPerKwh = whPerMile > 0 ? 1000 / whPerMile : 0;
+        return { whPerMile, milesPerKwh };
+      }
+
+      const milesPerKwh = input;
+      const whPerMile = milesPerKwh > 0 ? 1000 / milesPerKwh : 0;
+      return { whPerMile, milesPerKwh };
+    }
+
+    function updateHeroColour(milesPerKwh) {
+      let gradient;
+      let shadow;
+      let rating;
+
+      if (milesPerKwh >= 4.8) {
+        gradient = "linear-gradient(135deg, #10b981, #86efac)";
+        shadow = "0 22px 60px rgba(16, 185, 129, 0.27)";
+        rating = "🟢 Exceptional";
+      } else if (milesPerKwh >= 4.2) {
+        gradient = "linear-gradient(135deg, #14b86a, #72df9f)";
+        shadow = "0 22px 60px rgba(20, 184, 106, 0.25)";
+        rating = "🟢 Excellent";
+      } else if (milesPerKwh >= 3.8) {
+        gradient = "linear-gradient(135deg, #147efb, #62b0ff)";
+        shadow = "0 22px 60px rgba(20, 126, 251, 0.25)";
+        rating = "🔵 Very Good";
+      } else if (milesPerKwh >= 3.4) {
+        gradient = "linear-gradient(135deg, #facc15, #ffe08a)";
+        shadow = "0 22px 60px rgba(250, 204, 21, 0.24)";
+        rating = "🟡 Good";
+      } else if (milesPerKwh >= 3.0) {
+        gradient = "linear-gradient(135deg, #f59e0b, #ffd166)";
+        shadow = "0 22px 60px rgba(245, 158, 11, 0.25)";
+        rating = "🟠 Average";
+      } else {
+        gradient = "linear-gradient(135deg, #ef4444, #ff8a8a)";
+        shadow = "0 22px 60px rgba(239, 68, 68, 0.25)";
+        rating = "🔴 Heavy Right Foot";
+      }
+
+      els.heroResult.style.background = gradient;
+      els.heroResult.style.boxShadow = shadow;
+
+      if (els.heroRating.textContent !== rating) {
+        els.heroRating.textContent = rating;
+        els.heroRating.classList.remove("bump");
+        void els.heroRating.offsetWidth;
+        els.heroRating.classList.add("bump");
+        window.setTimeout(() => els.heroRating.classList.remove("bump"), 180);
+      }
+    }
+
+    function calculate() {
+      const { whPerMile, milesPerKwh } = getEfficiency();
+
+      const electricPencePerKwh = parseFloat(els.electricPrice.value) || 0;
+      const dieselPencePerLitre = parseFloat(els.dieselPrice.value) || 0;
+      const distance = parseFloat(els.distanceInput.value) || 0;
+
+      const costPencePerMile = (whPerMile / 1000) * electricPencePerKwh;
+      const distanceCostPounds = (costPencePerMile * distance) / 100;
+
+      const dieselPencePerGallon = dieselPencePerLitre * UK_GALLON_LITRES;
+      const equivalentMpg = costPencePerMile > 0 ? dieselPencePerGallon / costPencePerMile : 0;
+
+      updateHeroColour(milesPerKwh);
+
+      els.milesPerKwh.textContent = rounded(milesPerKwh, 2);
+      els.whPerMile.textContent = `${Math.round(whPerMile)}`;
+      els.costPerMile.textContent = `${rounded(costPencePerMile, 2)}p`;
+      els.distanceLabel.textContent = `${Math.round(distance)} mile cost`;
+      els.distanceCost.textContent = moneyGBP(distanceCostPounds);
+      els.dieselMpg.textContent = `${Math.round(equivalentMpg)} MPG`;
+    }
+
+    function setInputMode(mode) {
+      state.inputMode = mode;
+      const isTesla = mode === "tesla";
+
+      els.teslaMode.classList.toggle("active", isTesla);
+      els.otherMode.classList.toggle("active", !isTesla);
+
+      els.efficiencyLabel.textContent = isTesla ? "Tesla efficiency" : "EV efficiency";
+      els.efficiencyUnit.textContent = isTesla ? "Wh/mi" : "mi/kWh";
+      els.efficiencyHint.textContent = isTesla
+        ? "Use the Wh/mi figure shown in the Tesla energy screen. Lower is better."
+        : "Use the miles/kWh figure shown by the Kia or other EV. Higher is better, but the slider still runs better-to-worse left to right.";
+
+      if (isTesla) {
+        els.efficiencyInput.value = 280;
+        els.efficiencyInput.step = 1;
+        els.efficiencySlider.min = 100;
+        els.efficiencySlider.max = 500;
+        els.efficiencySlider.step = 1;
+        els.efficiencySlider.value = 280;
+      } else {
+        els.efficiencyInput.value = 4.2;
+        els.efficiencyInput.step = 0.1;
+        els.efficiencySlider.min = 125;
+        els.efficiencySlider.max = 500;
+        els.efficiencySlider.step = 1;
+        els.efficiencySlider.value = Math.round(1000 / 4.2);
+      }
+
+      if (state.chargingMode === "public") {
+        els.electricPrice.value = isTesla ? TESLA_PUBLIC_PRICE : OTHER_EV_PUBLIC_PRICE;
+      }
+
+      calculate();
+    }
+
+    function setChargingMode(mode) {
+      state.chargingMode = mode;
+      const isHome = mode === "home";
+
+      els.homeCharge.classList.toggle("active", isHome);
+      els.publicCharge.classList.toggle("active", !isHome);
+
+      if (isHome) {
+        els.electricPrice.value = HOME_PRICE;
+      } else {
+        els.electricPrice.value = state.inputMode === "tesla" ? TESLA_PUBLIC_PRICE : OTHER_EV_PUBLIC_PRICE;
+      }
+
+      calculate();
+    }
+
+    els.teslaMode.addEventListener("click", () => setInputMode("tesla"));
+    els.otherMode.addEventListener("click", () => setInputMode("other"));
+    els.homeCharge.addEventListener("click", () => setChargingMode("home"));
+    els.publicCharge.addEventListener("click", () => setChargingMode("public"));
+
+    els.efficiencyInput.addEventListener("input", () => {
+      const input = parseFloat(els.efficiencyInput.value) || 0;
+
+      if (state.inputMode === "tesla") {
+        els.efficiencySlider.value = input;
+      } else if (input > 0) {
+        els.efficiencySlider.value = Math.round(1000 / input);
+      }
+
+      calculate();
+    });
+
+    els.efficiencySlider.addEventListener("input", () => {
+      const sliderValue = parseFloat(els.efficiencySlider.value) || 0;
+
+      if (state.inputMode === "tesla") {
+        els.efficiencyInput.value = sliderValue;
+      } else {
+        els.efficiencyInput.value = (1000 / sliderValue).toFixed(1);
+      }
+
+      calculate();
+    });
+
+    [els.electricPrice, els.dieselPrice, els.distanceInput].forEach(input => {
+      input.addEventListener("input", calculate);
+    });
+
+    calculate();
+  </script>
+</body>
+</html>
